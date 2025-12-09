@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Bangun Ruang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: url('me.jpg');
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+        }
+        
+        .container {
+            background-color: rgba(255,255,255,0.5);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.0);
+            padding: 30px;
+            max-width: 500px;
+            width: 700%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.5em;
+            background: linear-gradient(to right, #ffffff, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .bangun-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .bangun-btn {
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .bangun-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .bangun-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .bangun-btn i {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-description {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            display: none;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .results h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .formula {
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .bangun-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .bangun-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-calculator"></i> Kalkulator Luas & Volume</h1>
+        
+        <div class="bangun-selector">
+            <div class="bangun-btn active" data-bangun="kubus">
+                <i class="fas fa-cube"></i> Kubus
+            </div>
+            <div class="bangun-btn" data-bangun="balok">
+                <i class="fas fa-box"></i> Balok
+            </div>
+            <div class="bangun-btn" data-bangun="tabung">
+                <i class="fas fa-database"></i> Tabung
+            </div>
+            <div class="bangun-btn" data-bangun="bola">
+                <i class="fas fa-basketball-ball"></i> Bola
+            </div>
+            <div class="bangun-btn" data-bangun="kerucut">
+                <i class="fas fa-cone"></i> Kerucut
+            </div>
+            <div class="bangun-btn" data-bangun="prisma">
+                <i class="fas fa-shapes"></i> Prisma Segitiga
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <div id="input-container">
+                <!-- Input fields akan dimuat dinamis berdasarkan pilihan bangun -->
+                <div class="input-group">
+                    <label for="sisi">Panjang Sisi (s)</label>
+                    <input type="number" id="sisi" placeholder="Masukkan panjang sisi" step="any">
+                    <div class="input-description">Sisi kubus dalam satuan panjang (cm, m, etc.)</div>
+                </div>
+            </div>
+            
+            <button class="calculate-btn" id="hitung-btn">
+                <i class="fas fa-calculator"></i> Hitung Luas & Volume
+            </button>
+        </div>
+        
+        <div class="results" id="results">
+            <h3><i class="fas fa-chart-bar"></i> Hasil Perhitungan</h3>
+            <div id="result-content">
+                <!-- Hasil akan dimuat di sini -->
+            </div>
+            <div class="formula" id="formula-display">
+                <!-- Formula akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data untuk setiap bangun ruang
+        const bangunData = {
+            kubus: {
+                nama: "Kubus",
+                input: [
+                    { id: "sisi", label: "Panjang Sisi (s)", placeholder: "Masukkan panjang sisi", description: "Sisi kubus dalam satuan panjang (cm, m, etc.)" }
+                ],
+                rumusLuas: "6 × s²",
+                rumusVolume: "s³",
+                hitung: (inputs) => {
+                    const s = parseFloat(inputs.sisi);
+                    const luas = 6 * Math.pow(s, 2);
+                    const volume = Math.pow(s, 3);
+                    return { luas, volume };
+                }
+            },
+            balok: {
+                nama: "Balok",
+                input: [
+                    { id: "panjang", label: "Panjang (p)", placeholder: "Masukkan panjang balok", description: "Panjang balok dalam satuan panjang" },
+                    { id: "lebar", label: "Lebar (l)", placeholder: "Masukkan lebar balok", description: "Lebar balok dalam satuan panjang" },
+                    { id: "tinggi", label: "Tinggi (t)", placeholder: "Masukkan tinggi balok", description: "Tinggi balok dalam satuan panjang" }
+                ],
+                rumusLuas: "2 × (pl + pt + lt)",
+                rumusVolume: "p × l × t",
+                hitung: (inputs) => {
+                    const p = parseFloat(inputs.panjang);
+                    const l = parseFloat(inputs.lebar);
+                    const t = parseFloat(inputs.tinggi);
+                    const luas = 2 * (p*l + p*t + l*t);
+                    const volume = p * l * t;
+                    return { luas, volume };
+                }
+            },
+            tabung: {
+                nama: "Tabung",
+                input: [
+                    { id: "jari-jari", label: "Jari-jari (r)", placeholder: "Masukkan jari-jari tabung", description: "Jari-jari alas tabung" },
+                    { id: "tinggi", label: "Tinggi (t)", placeholder: "Masukkan tinggi tabung", description: "Tinggi tabung dalam satuan panjang" }
+                ],
+                rumusLuas: "2πr² + 2πrt",
+                rumusVolume: "πr²t",
+                hitung: (inputs) => {
+                    const r = parseFloat(inputs["jari-jari"]);
+                    const t = parseFloat(inputs.tinggi);
+                    const luas = 2 * Math.PI * Math.pow(r, 2) + 2 * Math.PI * r * t;
+                    const volume = Math.PI * Math.pow(r, 2) * t;
+                    return { luas, volume };
+                }
+            },
+            bola: {
+                nama: "Bola",
+                input: [
+                    { id: "jari-jari", label: "Jari-jari (r)", placeholder: "Masukkan jari-jari bola", description: "Jari-jari bola dalam satuan panjang" }
+                ],
+                rumusLuas: "4πr²",
+                rumusVolume: "(4/3)πr³",
+                hitung: (inputs) => {
+                    const r = parseFloat(inputs["jari-jari"]);
+                    const luas = 4 * Math.PI * Math.pow(r, 2);
+                    const volume = (4/3) * Math.PI * Math.pow(r, 3);
+                    return { luas, volume };
+                }
+            },
+            kerucut: {
+                nama: "Kerucut",
+                input: [
+                    { id: "jari-jari", label: "Jari-jari (r)", placeholder: "Masukkan jari-jari alas", description: "Jari-jari alas kerucut" },
+                    { id: "tinggi", label: "Tinggi (t)", placeholder: "Masukkan tinggi kerucut", description: "Tinggi kerucut dalam satuan panjang" }
+                ],
+                rumusLuas: "πr(r + √(r² + t²))",
+                rumusVolume: "(1/3)πr²t",
+                hitung: (inputs) => {
+                    const r = parseFloat(inputs["jari-jari"]);
+                    const t = parseFloat(inputs.tinggi);
+                    const s = Math.sqrt(Math.pow(r, 2) + Math.pow(t, 2)); // Garis pelukis
+                    const luas = Math.PI * r * (r + s);
+                    const volume = (1/3) * Math.PI * Math.pow(r, 2) * t;
+                    return { luas, volume };
+                }
+            },
+            prisma: {
+                nama: "Prisma Segitiga",
+                input: [
+                    { id: "alas", label: "Alas Segitiga (a)", placeholder: "Masukkan alas segitiga", description: "Panjang alas segitiga alas prisma" },
+                    { id: "tinggi-alas", label: "Tinggi Segitiga (t)", placeholder: "Masukkan tinggi segitiga", description: "Tinggi segitiga alas prisma" },
+                    { id: "tinggi-prisma", label: "Tinggi Prisma (tp)", placeholder: "Masukkan tinggi prisma", description: "Tinggi prisma (panjang rusuk tegak)" }
+                ],
+                rumusLuas: "(2 × luas alas) + (keliling alas × tinggi prisma)",
+                rumusVolume: "luas alas × tinggi prisma",
+                hitung: (inputs) => {
+                    const a = parseFloat(inputs.alas);
+                    const t = parseFloat(inputs["tinggi-alas"]);
+                    const tp = parseFloat(inputs["tinggi-prisma"]);
+                    const luasAlas = 0.5 * a * t;
+                    const kelilingAlas = 3 * a; // Asumsi segitiga sama sisi untuk penyederhanaan
+                    const luas = (2 * luasAlas) + (kelilingAlas * tp);
+                    const volume = luasAlas * tp;
+                    return { luas, volume };
+                }
+            }
+        };
+
+        // Elemen DOM
+        const bangunBtns = document.querySelectorAll('.bangun-btn');
+        const inputContainer = document.getElementById('input-container');
+        const hitungBtn = document.getElementById('hitung-btn');
+        const resultsDiv = document.getElementById('results');
+        const resultContent = document.getElementById('result-content');
+        const formulaDisplay = document.getElementById('formula-display');
+        
+        // Bangun yang sedang aktif
+        let bangunAktif = 'kubus';
+        
+        // Fungsi untuk mengubah bangun ruang yang aktif
+        function setBangunAktif(bangun) {
+            bangunAktif = bangun;
+            
+            // Update tampilan tombol
+            bangunBtns.forEach(btn => {
+                if (btn.dataset.bangun === bangun) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Update input fields
+            renderInputs();
+            
+            // Sembunyikan hasil sebelumnya
+            resultsDiv.style.display = 'none';
+        }
+        
+        // Fungsi untuk merender input fields berdasarkan bangun yang dipilih
+        function renderInputs() {
+            const bangun = bangunData[bangunAktif];
+            let inputHTML = '';
+            
+            bangun.input.forEach(input => {
+                inputHTML += `
+                    <div class="input-group">
+                        <label for="${input.id}">${input.label}</label>
+                        <input type="number" id="${input.id}" placeholder="${input.placeholder}" step="any">
+                        <div class="input-description">${input.description}</div>
+                    </div>
+                `;
+            });
+            
+            inputContainer.innerHTML = inputHTML;
+        }
+        
+        // Fungsi untuk menghitung luas dan volume
+        function hitung() {
+            const bangun = bangunData[bangunAktif];
+            const inputs = {};
+            let valid = true;
+            
+            // Ambil nilai dari input
+            bangun.input.forEach(input => {
+                const inputElement = document.getElementById(input.id);
+                const value = inputElement.value.trim();
+                
+                if (value === '' || isNaN(parseFloat(value)) || parseFloat(value) <= 0) {
+                    inputElement.style.borderColor = '#dc3545';
+                    valid = false;
+                } else {
+                    inputs[input.id] = value;
+                    inputElement.style.borderColor = '#dee2e6';
+                }
+            });
+            
+            if (!valid) {
+                alert('Silakan masukkan nilai yang valid untuk semua bidang!');
+                return;
+            }
+            
+            // Lakukan perhitungan
+            const { luas, volume } = bangun.hitung(inputs);
+            
+            // Tampilkan hasil
+            resultContent.innerHTML = `
+                <div class="result-item">
+                    <span class="result-label">Bangun Ruang:</span>
+                    <span class="result-value">${bangun.nama}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Luas Permukaan:</span>
+                    <span class="result-value">${luas.toFixed(2)} satuan²</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Volume:</span>
+                    <span class="result-value">${volume.toFixed(2)} satuan³</span>
+                </div>
+            `;
+            
+            // Tampilkan rumus
+            formulaDisplay.innerHTML = `
+                <strong>Rumus:</strong><br>
+                Luas Permukaan = ${bangun.rumusLuas}<br>
+                Volume = ${bangun.rumusVolume}
+            `;
+            
+            // Tampilkan hasil
+            resultsDiv.style.display = 'block';
+        }
+        
+        // Event Listeners
+        bangunBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setBangunAktif(btn.dataset.bangun);
+            });
+        });
+        
+        hitungBtn.addEventListener('click', hitung);
+        
+        // Inisialisasi
+        renderInputs();
+        
+        // Tambahkan event listener untuk input agar bisa menggunakan tombol Enter
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                hitung();
+            }
+        });
+    </script>
+</body>
+</html>
